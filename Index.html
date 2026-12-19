@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071c1b">
+<meta name="description" content="QUIMERA: caderno de química com anotações, tabela periódica, fórmulas e calculadora de massa molar.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚗️</text></svg>">
+<title>QUIMERA — Laboratório de Conhecimento</title>
+<style>
+:root{--bg:#071c1b;--panel:#102a28;--line:#28504b;--mint:#78e0bd;--lime:#c5f27a;--text:#edf8f3;--muted:#a7c4b9;--red:#ff9292;--shadow:0 18px 55px #0005;
+--c-nonmetal:#245b4c;--c-noble:#254d70;--c-alkali:#77512c;--c-alkaline:#69572d;--c-metalloid:#52612e;--c-halogen:#65436c;--c-transition:#354b72;--c-post:#4b5360;--c-lanthanide:#765044;--c-actinide:#71415a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#17453d 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;font-weight:750;transition:.18s;color:inherit;background:none}
+button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.primary{background:var(--mint);color:#09211c}
+.secondary{background:#1a3935;color:var(--text);border:1px solid var(--line)}
+.danger{background:#472726;color:#ffdada;border:1px solid #79403e}
+.small{padding:7px 10px;font-size:12px}
+.center{text-align:center;justify-content:center}
+.muted{color:var(--muted);font-size:11px}
+.hint{font-size:11px;color:var(--muted)}
+header{padding:16px max(18px,calc((100vw - 1240px)/2));border-bottom:1px solid #ffffff14;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;background:#071c1bef;backdrop-filter:blur(14px);z-index:5}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,var(--mint),var(--lime));color:#09211c;display:grid;place-items:center;font-size:24px;font-weight:900;flex:none}
+.brand h1{font-size:20px;letter-spacing:.06em;margin:0}
+.brand p{margin:0;color:var(--muted);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:9px}
+.save-state{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.save-state:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint)}
+.save-state.saving:before{background:#ffd072}
+.save-state.error{color:var(--red)}.save-state.error:before{background:var(--red)}
+.layout{max-width:1240px;margin:auto;padding:25px 18px 60px;display:grid;grid-template-columns:220px 1fr;gap:22px}
+.sidebar{align-self:start;position:sticky;top:86px;background:#0d2523;border:1px solid var(--line);border-radius:17px;padding:10px;display:grid;gap:5px}
+.nav{display:flex;gap:11px;align-items:center;text-align:left;background:transparent;color:var(--muted);padding:12px;border-radius:10px;font-weight:650}
+.nav.active,.nav:hover{background:#1b4039;color:var(--mint)}
+.nav span:first-child{width:22px;text-align:center;font-size:17px}
+.nav-sep{height:1px;background:var(--line);margin:7px 5px}
+.main{min-width:0}
+.welcome{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:4px 0 22px}
+.eyebrow{color:var(--mint);text-transform:uppercase;letter-spacing:.16em;font-size:10px;font-weight:850}
+.welcome h2{font-size:clamp(26px,4vw,37px);line-height:1.1;margin:8px 0}
+.welcome p{color:var(--muted);margin:0;max-width:590px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:18px}
+.stat,.panel,.card{background:linear-gradient(145deg,#14332f,#0d2523);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.stat{padding:14px 17px}.stat span{color:var(--muted);font-size:11px}.stat strong{display:block;font-size:25px;color:var(--lime);margin-top:3px}
+.panel.pad{padding:20px}.panel h3{margin:0 0 6px}.panel p{color:var(--muted);margin:6px 0 12px}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.search{flex:1;min-width:190px}
+input,textarea,select{width:100%;background:#091f1d;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--mint);box-shadow:0 0 0 3px #78e0bd22}
+textarea{resize:vertical;min-height:170px}
+input[type=file]{padding:9px}
+.notes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{padding:17px;display:flex;flex-direction:column;min-height:175px;overflow:hidden}
+.tag{align-self:flex-start;background:#24483f;color:var(--mint);border:1px solid #397265;padding:3px 8px;border-radius:30px;font-size:10px;font-weight:800}
+.card h3{margin:11px 0 5px;font-size:17px;overflow-wrap:anywhere}
+.card p{color:var(--muted);margin:0;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card-foot{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:7px}
+.actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.star{background:transparent;color:#8ba89e;padding:3px 5px;font-size:19px}.star.on{color:var(--lime)}
+.empty{padding:40px 15px;text-align:center;border:1px dashed #397265;border-radius:15px;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:5px}
+.empty .primary{margin-top:12px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.section-title h2{font-size:22px;margin:0}.section-title p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.view{display:none}.view.active{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.legend button{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid transparent;border-radius:8px;font-weight:650}
+.legend button.on{border-color:var(--mint);color:var(--text)}
+.dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+.dot.nonmetal{background:var(--c-nonmetal)}.dot.noble{background:var(--c-noble)}.dot.alkali{background:var(--c-alkali)}.dot.alkaline{background:var(--c-alkaline)}.dot.metalloid{background:var(--c-metalloid)}.dot.halogen{background:var(--c-halogen)}.dot.transition{background:var(--c-transition)}.dot.post{background:var(--c-post)}.dot.lanthanide{background:var(--c-lanthanide)}.dot.actinide{background:var(--c-actinide)}
+.periodic-wrap{overflow-x:auto;padding:5px 2px 12px}
+.periodic{display:grid;grid-template-columns:repeat(18,minmax(43px,1fr));grid-template-rows:repeat(7,minmax(58px,auto)) 14px repeat(2,minmax(58px,auto));gap:4px;min-width:850px}
+.element{min-height:58px;border:1px solid #ffffff24;border-radius:7px;padding:4px;background:#193a35;color:var(--text);text-align:left;position:relative;font-weight:400}
+.element:hover{outline:2px solid var(--mint);transform:translateY(-2px)}
+.element.sel{outline:2px solid var(--lime)}
+.element.dim{opacity:.18}
+.element .num{font-size:9px;opacity:.8;display:block}.element b{font-size:17px;line-height:1.1;display:block}.element small{font-size:8px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.element.nonmetal{background:var(--c-nonmetal)}.element.noble{background:var(--c-noble)}.element.alkali{background:var(--c-alkali)}.element.alkaline{background:var(--c-alkaline)}.element.metalloid{background:var(--c-metalloid)}.element.halogen{background:var(--c-halogen)}.element.transition{background:var(--c-transition)}.element.post{background:var(--c-post)}.element.lanthanide{background:var(--c-lanthanide)}.element.actinide{background:var(--c-actinide)}
+.ph{border:1px dashed #ffffff30;border-radius:7px;display:grid;place-items:center;font-size:9px;color:var(--muted)}
+.row-label{font-size:10px;color:var(--muted);align-self:center;text-align:right;padding-right:6px}
+.element-detail{margin-top:14px;padding:18px;background:#102a28;border:1px solid var(--line);border-radius:15px;display:none}.element-detail.show{display:block}
+.detail-head{display:flex;align-items:center;gap:15px}
+.big-symbol{width:70px;height:70px;border-radius:13px;background:#245b4c;display:grid;place-items:center;font-size:35px;font-weight:850;color:var(--lime)}
+.detail-head h3{font-size:22px;margin:0}.detail-head p{margin:2px 0;color:var(--muted)}
+.detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.detail-cell{background:#091f1d;border:1px solid var(--line);padding:10px;border-radius:9px}.detail-cell small{display:block;color:var(--muted);font-size:10px}.detail-cell b{font-size:14px}
+.formula-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.formula-box{padding:17px;background:#102a28;border:1px solid var(--line);border-radius:15px}.formula-box h3{margin:0 0 8px;font-size:15px}
+.formula-display{background:#091f1d;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;font-size:19px;color:var(--lime);font-weight:750;margin:10px 0;overflow-wrap:anywhere}
+.formula-list{display:grid;gap:9px;margin-top:14px}
+.formula-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#102a28;border:1px solid var(--line);padding:12px 14px;border-radius:12px}
+.formula-row .fr-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.formula-expr{color:var(--lime);font-weight:750;font-size:17px;margin:5px 0;overflow-wrap:anywhere}
+.file-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.file-chip{font-size:11px;color:var(--mint);background:#193b35;padding:5px 8px;border-radius:7px;overflow-wrap:anywhere}
+.file-preview{max-width:100%;max-height:160px;border-radius:8px;margin-top:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.mm-big{font-size:30px;font-weight:850;color:var(--lime);margin:4px 0}
+table.mm{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+table.mm th,table.mm td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.mm th{color:var(--muted);font-size:11px;font-weight:750}
+.err{color:var(--red);font-size:13px;margin:8px 0 0}
+.conv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.profile-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.big-avatar{width:64px;height:64px;border-radius:18px;background:color-mix(in srgb,var(--mint) 25%,#0d2523);border:1px solid var(--mint);display:grid;place-items:center;font-size:32px;flex:none}
+.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:11px;font-weight:750;margin-bottom:6px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{width:40px;height:40px;padding:0;border-radius:11px;background:#091f1d;border:1px solid var(--line);font-size:20px}
+.opt.sel{border-color:var(--mint);box-shadow:0 0 0 2px #ffffff22 inset;background:#1b4039}
+.opt.color{background:var(--c);border:2px solid transparent}.opt.color.sel{border-color:#fff}
+.notice{border:1px solid #6a5b2d;background:#302c1b;color:#f2e5a9;border-radius:11px;padding:12px;font-size:12px;margin-top:13px}
+.danger-zone{border-color:#79403e}
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gate-inner{width:min(780px,100%)}
+.gate .brand{justify-content:center;margin-bottom:22px}
+.gate-title{font-size:clamp(24px,4vw,34px);text-align:center;margin:0 0 6px}
+.gate-sub{color:var(--muted);text-align:center;margin:0 auto 22px;max-width:520px}
+.profiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:20px 12px;background:linear-gradient(145deg,#14332f,#0d2523);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);--pc:var(--mint)}
+.pcard:hover{border-color:var(--pc)}
+.pcard .avatar{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:color-mix(in srgb,var(--pc) 25%,#0d2523);border:1px solid var(--pc)}
+.pcard b{font-size:16px;overflow-wrap:anywhere}.pcard small{color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.pcard.add{border-style:dashed;background:transparent;box-shadow:none}
+dialog{border:1px solid var(--line);border-radius:18px;background:#102a28;color:var(--text);width:min(640px,calc(100% - 24px));max-height:calc(100vh - 24px);padding:0;box-shadow:0 25px 100px #000b}
+dialog::backdrop{background:#020b0acc;backdrop-filter:blur(5px)}
+.modal-head{padding:16px 21px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h3{margin:0;font-size:19px}
+.autosave{font-size:11px;color:var(--mint)}
+.modal-body{padding:6px 21px 12px}
+.modal-actions{display:flex;justify-content:space-between;gap:8px;padding:6px 21px 20px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:#1b4039;border:1px solid var(--mint);color:var(--text);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:13px;z-index:50;transition:.25s;max-width:calc(100% - 24px);box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+footer{text-align:center;color:#76988c;font-size:11px;padding:18px}
+@media(max-width:800px){.layout{grid-template-columns:1fr;padding:17px 12px 45px;gap:14px}.sidebar{position:static;display:flex;overflow-x:auto;white-space:nowrap;padding:6px}.nav{padding:9px 11px;font-size:12px}.nav-sep{width:1px;height:28px;margin:3px}.nav span:first-child{width:auto}.notes-grid,.profile-grid{grid-template-columns:1fr}.welcome{align-items:flex-start;flex-direction:column}.welcome button{width:100%}.formula-grid{grid-template-columns:1fr}.conv-grid{grid-template-columns:1fr}}
+@media(max-width:480px){header{padding:12px}.brand h1{font-size:17px}.brand p{font-size:8px}.save-state{display:none}.stats{gap:6px}.stat{padding:11px}.stat strong{font-size:21px}.stat span{font-size:9px}.detail-grid{grid-template-columns:repeat(2,1fr)}#profileLabel{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}button:hover{transform:none}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:24px">O QUIMERA precisa de JavaScript para funcionar.</p></noscript>
+
+<!-- TELA DE PERFIS -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-inner">
+    <div class="brand"><div class="logo">⚗</div><div><h1>QUIMERA</h1><p>Seu laboratório de conhecimento</p></div></div>
+    <h2 class="gate-title">Quem está no laboratório?</h2>
+    <p class="gate-sub">Cada pessoa tem um caderno só dela: anotações, fórmulas, favoritos e anexos separados.</p>
+    <div class="profiles-grid" id="profilesGrid"></div>
+    <div class="notice" id="legacyNote" hidden>Encontramos anotações da versão anterior neste navegador. Elas serão importadas para o primeiro perfil que você criar.</div>
+    <p class="hint center">Os perfis ficam salvos neste navegador e neste dispositivo. Não há conta online.</p>
+  </div>
+</div>
+
+<!-- APLICATIVO -->
+<div id="app" hidden>
+<header>
+  <div class="brand"><div class="logo">⚗</div><div><h1>QUIMERA</h1><p>Seu laboratório de conhecimento</p></div></div>
+  <div class="header-right">
+    <span class="save-state saved" id="saveState" role="status" aria-live="polite"></span>
+    <button class="secondary small" data-view="profile" aria-label="Abrir meu perfil"><span id="hAvatar">⚗️</span> <span id="profileLabel"></span></button>
+    <button class="secondary small" data-act="switchProfile" title="Trocar de perfil">⇄ Trocar</button>
+  </div>
+</header>
+<div class="layout">
+<nav class="sidebar" aria-label="Seções">
+  <button class="nav active" data-view="home"><span>⌂</span> Meu caderno</button>
+  <button class="nav" data-view="periodic"><span>▦</span> Tabela periódica</button>
+  <button class="nav" data-view="formulas"><span>∑</span> Fórmulas e reações</button>
+  <button class="nav" data-view="tools"><span>⚖</span> Calculadora</button>
+  <button class="nav" data-view="favorites"><span>★</span> Favoritos</button>
+  <div class="nav-sep"></div>
+  <button class="nav" data-view="profile"><span>☻</span> Perfil e backup</button>
+</nav>
+<main class="main">
+
+<section class="view active" id="view-home">
+  <div class="welcome">
+    <div><div class="eyebrow">Organize · Conecte · Descubra</div>
+    <h2><span id="greeting">Olá</span>, <span id="helloName"></span>.<br><span style="color:var(--mint)">Seu conhecimento, em constante reação.</span></h2>
+    <p>Tudo o que você escreve aqui é salvo automaticamente, enquanto digita.</p></div>
+    <button class="primary" data-act="newNote">＋ Nova anotação</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>ANOTAÇÕES</span><strong id="statNotes">0</strong></div>
+    <div class="stat"><span>FÓRMULAS E REAÇÕES</span><strong id="statFormulas">0</strong></div>
+    <div class="stat"><span>FAVORITOS</span><strong id="statFav">0</strong></div>
+  </div>
+  <div class="toolbar">
+    <input class="search" id="searchNotes" type="search" placeholder="⌕  Pesquisar título, conteúdo ou anexo..." aria-label="Pesquisar anotações">
+    <select id="categoryFilter" style="max-width:190px" aria-label="Filtrar por categoria"></select>
+    <select id="sortNotes" style="max-width:160px" aria-label="Ordenar"><option value="recent">Mais recentes</option><option value="alpha">A → Z</option></select>
+  </div>
+  <div class="notes-grid" id="notesGrid"></div>
+  <div class="empty" id="notesEmpty" hidden></div>
+</section>
+
+<section class="view" id="view-periodic">
+  <div class="section-title"><div><div class="eyebrow">Consulta rápida</div><h2>Tabela periódica</h2><p>Busque por nome, símbolo ou número, ou toque numa categoria para destacá-la.</p></div></div>
+  <input id="elSearch" type="search" placeholder="⌕  Ex.: ouro, Fe, 17..." aria-label="Buscar elemento" autocomplete="off">
+  <div class="legend" id="legend"></div>
+  <div class="periodic-wrap"><div class="periodic" id="periodic"></div></div>
+  <div class="element-detail" id="elementDetail" aria-live="polite">
+    <div class="detail-head"><div class="big-symbol" id="dSymbol">H</div><div><h3 id="dName">Hidrogênio</h3><p id="dClass"></p></div></div>
+    <div class="detail-grid">
+      <div class="detail-cell"><small>Número atômico</small><b id="dNumber"></b></div>
+      <div class="detail-cell"><small>Massa atômica (u)</small><b id="dMass"></b></div>
+      <div class="detail-cell"><small>Grupo</small><b id="dGroup"></b></div>
+      <div class="detail-cell"><small>Período</small><b id="dPeriod"></b></div>
+      <div class="detail-cell"><small>Bloco</small><b id="dBlock"></b></div>
+      <div class="detail-cell"><small>Classificação</small><b id="dClass2"></b></div>
+    </div>
+    <p class="hint" id="dMassNote" style="margin-top:12px"></p>
+    <p class="hint">Dados introdutórios para consulta. Para uso acadêmico ou laboratorial, confira os valores em uma fonte de referência (ex.: IUPAC).</p>
+    <button class="secondary small" data-act="saveElement">＋ Salvar nas minhas anotações</button>
+  </div>
+</section>
+
+<section class="view" id="view-formulas">
+  <div class="section-title"><div><div class="eyebrow">Biblioteca de equações</div><h2>Fórmulas e reações</h2><p>Monte seu repertório. Em reações, escreva H2O e ele vira H₂O sozinho; use -> para → e ^2+ para ²⁺.</p></div><button class="primary" data-act="newFormula">＋ Adicionar</button></div>
+  <div class="toolbar">
+    <input class="search" id="searchFormulas" type="search" placeholder="⌕  Pesquisar fórmulas e reações..." aria-label="Pesquisar fórmulas">
+    <select id="kindFilter" style="max-width:170px" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option><option value="formula">Fórmulas</option><option value="reaction">Reações</option></select>
+  </div>
+  <div class="formula-list" id="formulaList"></div>
+  <div class="empty" id="formulaEmpty" hidden><b>Nenhuma fórmula salva ainda.</b>Use “Adicionar” ou salve um dos exemplos abaixo.</div>
+  <h3 style="margin:26px 0 10px">Exemplos para começar</h3>
+  <div class="formula-grid" id="examples"></div>
+</section>
+
+<section class="view" id="view-tools">
+  <div class="section-title"><div><div class="eyebrow">Ferramentas</div><h2>Calculadora de massa molar</h2><p>Aceita parênteses e hidratos, como Ca(OH)2 e CuSO4·5H2O.</p></div></div>
+  <div class="panel pad">
+    <label class="muted" for="mmInput" style="font-weight:750">FÓRMULA QUÍMICA</label>
+    <input id="mmInput" placeholder="Ex.: H2O, Ca(OH)2, CuSO4·5H2O" autocomplete="off" spellcheck="false" style="margin-top:6px">
+    <div class="chips" id="mmExamples"></div>
+    <div id="mmResult"></div>
+  </div>
+  <div class="panel pad" id="convPanel" style="margin-top:14px" hidden>
+    <h3>Conversor massa ⇄ mol ⇄ partículas</h3>
+    <p>Preencha qualquer campo: os outros são calculados com a massa molar acima.</p>
+    <div class="conv-grid">
+      <div class="field"><label for="cvMass">MASSA (g)</label><input id="cvMass" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="cvMol">QUANTIDADE (mol)</label><input id="cvMol" inputmode="decimal" autocomplete="off"></div>
+      <div class="field"><label for="cvPart">PARTÍCULAS</label><input id="cvPart" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <p class="hint">Usa a constante de Avogadro, 6,022×10²³ mol⁻¹. Aceita vírgula ou ponto e notação como 1e23.</p>
+  </div>
+</section>
+
+<section class="view" id="view-favorites">
+  <div class="section-title"><div><div class="eyebrow">Acesso rápido</div><h2>Seus favoritos</h2><p>Anotações, fórmulas e reações marcadas com estrela aparecem aqui.</p></div></div>
+  <div class="notes-grid" id="favoritesGrid"></div>
+  <div class="formula-list" id="favFormulas"></div>
+  <div class="empty" id="favoritesEmpty" hidden><b>Sem favoritos por enquanto.</b>Toque na estrela de uma anotação ou fórmula para guardá-la aqui.</div>
+</section>
+
+<section class="view" id="view-profile">
+  <div class="section-title"><div><div class="eyebrow">Configurações</div><h2>Seu perfil</h2><p>Personalize seu espaço. Tudo é salvo automaticamente.</p></div></div>
+  <div class="profile-grid">
+    <div class="panel pad">
+      <div class="profile-head"><div class="big-avatar" id="pAvatar"></div><div><h3 id="pTitle"></h3><div class="muted" id="pMeta"></div></div></div>
+      <div class="field"><label for="pName">NOME / APELIDO</label><input id="pName" maxlength="40" autocomplete="off"></div>
+      <div class="field"><label for="pBio">FOCO DE ESTUDO (OPCIONAL)</label><input id="pBio" maxlength="80" placeholder="Ex.: Vestibular, Química orgânica, 2º ano" autocomplete="off"></div>
+      <div class="field"><label>AVATAR</label><div class="opts" id="pEmojis"></div></div>
+      <div class="field"><label>COR DO PERFIL</label><div class="opts" id="pColors"></div></div>
+    </div>
+    <div class="panel pad">
+      <h3>🔒 Proteção com PIN</h3>
+      <p id="pinStatus"></p>
+      <div class="toolbar" id="pinButtons"></div>
+      <div class="notice">O PIN impede que outra pessoa abra seu caderno por engano neste aparelho. Ele não criptografa os dados: quem tiver acesso técnico ao navegador ainda consegue lê-los.</div>
+    </div>
+  </div>
+  <div class="panel pad">
+    <h3>Backup e transferência</h3>
+    <p>Seus dados ficam neste navegador. O salvamento automático protege contra fechar a aba, mas não contra limpar os dados do navegador ou trocar de aparelho. Exporte um backup de vez em quando e use-o para levar tudo a outro dispositivo.</p>
+    <div class="toolbar">
+      <button class="secondary" data-act="exportData">⇩ Exportar backup</button>
+      <button class="secondary" data-act="importClick">⇧ Importar backup</button>
+      <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="replaceOnImport" style="width:auto"> Substituir tudo ao importar (padrão: mesclar)</label>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+    <p class="hint" id="backupInfo"></p>
+  </div>
+  <div class="panel pad danger-zone" style="margin-top:14px">
+    <h3>Zona de risco</h3>
+    <p>Excluir o perfil apaga para sempre as anotações, fórmulas e anexos dele neste dispositivo.</p>
+    <button class="danger" data-act="deleteProfile">Excluir este perfil</button>
+  </div>
+</section>
+
+</main></div>
+<footer>QUIMERA · Explore a matéria, registre suas descobertas.</footer>
+</div>
+
+<!-- DIÁLOGOS -->
+<dialog id="noteDialog" aria-labelledby="noteModalTitle">
+  <div class="modal-head"><h3 id="noteModalTitle">Nova anotação</h3><span class="autosave" id="noteStatus" role="status" aria-live="polite"></span></div>
+  <div class="modal-body">
+    <div class="field"><label for="noteTitle">TÍTULO</label><input id="noteTitle" maxlength="110" placeholder="Ex.: Ligações covalentes" autocomplete="off"></div>
+    <div class="field"><label for="noteCategory">CATEGORIA</label><select id="noteCategory"></select></div>
+    <div class="field"><label for="noteBody">CONTEÚDO</label><textarea id="noteBody" placeholder="Conceitos, exemplos, observações, palavras-chave..."></textarea></div>
+    <div class="field"><label for="noteFile">ANEXAR IMAGEM OU PDF (OPCIONAL, ATÉ 10 MB)</label><input type="file" id="noteFile" accept="image/*,.pdf"><div id="attachBox"></div></div>
+  </div>
+  <div class="modal-actions"><button type="button" class="danger small" id="btnDelNote" data-act="deleteNoteFromDialog" hidden>Excluir</button><span></span><button type="button" class="primary" data-act="closeDlg" data-id="noteDialog">Concluir</button></div>
+</dialog>
+
+<dialog id="formulaDialog" aria-labelledby="formulaModalTitle">
+  <div class="modal-head"><h3 id="formulaModalTitle">Adicionar fórmula ou reação</h3><span class="autosave" id="formulaStatus" role="status" aria-live="polite"></span></div>
+  <div class="modal-body">
+    <div class="field"><label for="formulaKind">TIPO</label><select id="formulaKind"><option value="formula">Fórmula</option><option value="reaction">Reação química</option></select></div>
+    <div class="field"><label for="formulaName">NOME</label><input id="formulaName" placeholder="Ex.: Quantidade de matéria" autocomplete="off"></div>
+    <div class="field"><label for="formulaExpression">FÓRMULA / EQUAÇÃO</label><input id="formulaExpression" placeholder="Ex.: n = m / M   ou   2 H2 + O2 -> 2 H2O" autocomplete="off" spellcheck="false"></div>
+    <div class="formula-display" id="formulaPreview" aria-label="Pré-visualização">—</div>
+    <div class="field"><label for="formulaDescription">EXPLICAÇÃO / OBSERVAÇÕES</label><textarea id="formulaDescription" style="min-height:110px" placeholder="Explique as variáveis, condições e um exemplo de uso..."></textarea></div>
+  </div>
+  <div class="modal-actions"><button type="button" class="danger small" id="btnDelFormula" data-act="deleteFormulaFromDialog" hidden>Excluir</button><span></span><button type="button" class="primary" data-act="closeDlg" data-id="formulaDialog">Concluir</button></div>
+</dialog>
+
+<dialog id="profileDialog" aria-labelledby="profileModalTitle">
+  <form id="profileForm">
+    <div class="modal-head"><h3 id="profileModalTitle">Novo perfil</h3></div>
+    <div class="modal-body">
+      <div class="field"><label for="npName">NOME / APELIDO</label><input id="npName" maxlength="40" required placeholder="Ex.: Ana" autocomplete="off"></div>
+      <div class="field"><label for="npBio">FOCO DE ESTUDO (OPCIONAL)</label><input id="npBio" maxlength="80" placeholder="Ex.: Vestibular, Química orgânica" autocomplete="off"></div>
+      <div class="field"><label>AVATAR</label><div class="opts" id="newEmojis"></div></div>
+      <div class="field"><label>COR DO PERFIL</label><div class="opts" id="newColors"></div></div>
+      <div class="field"><label for="npPin">PIN (OPCIONAL, 4 A 8 NÚMEROS)</label><input id="npPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Deixe em branco para não usar PIN"></div>
+      <p class="err" id="npErr"></p>
+    </div>
+    <div class="modal-actions"><button type="button" class="secondary" data-act="closeDlg" data-id="profileDialog">Cancelar</button><button class="primary">Criar perfil</button></div>
+  </form>
+</dialog>
+
+<dialog id="pinDialog" aria-labelledby="pinTitle">
+  <form id="pinForm">
+    <div class="modal-head"><h3 id="pinTitle">PIN</h3></div>
+    <div class="modal-body">
+      <p class="hint" id="pinHelp"></p>
+      <div class="field"><label for="pin1" id="pin1Label">PIN</label><input id="pin1" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <div class="field" id="pin2Wrap"><label for="pin2">CONFIRMAR PIN</label><input id="pin2" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+      <p class="err" id="pinErr"></p>
+    </div>
+    <div class="modal-actions"><button type="button" class="secondary" data-act="closeDlg" data-id="pinDialog">Cancelar</button><button class="primary">Confirmar</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const CATS=['Química geral','Química orgânica','Química inorgânica','Físico-química','Bioquímica','Experimentos','Fórmulas','Outros'];
+const EMOJIS=['⚗️','🧪','🔬','⚛️','🧬','🌋','💧','🔥','🧲','💎','🌿','🚀'];
+const COLORS=[['Menta','#78e0bd'],['Azul','#7cc4ff'],['Violeta','#b9a2ff'],['Coral','#ff9f8a'],['Âmbar','#ffd072'],['Rosa','#ff9ccf']];
+const LS={profiles:'quimera:profiles',last:'quimera:last',legacy:'quimera-plus-v2',migrated:'quimera:legacy-migrated',data:id=>'quimera:data:'+id};
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const fmtDate=iso=>new Date(iso).toLocaleDateString('pt-BR');
+const fmtTime=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const readJSON=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v??d}catch(e){return d}};
+const writeJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+/* ============ ELEMENTOS ============ */
+/*ELS_START*/
+const elements=[
+[1,'H','Hidrogênio',1.008,'nonmetal',1,1],[2,'He','Hélio',4.0026,'noble',18,1],
+[3,'Li','Lítio',6.94,'alkali',1,2],[4,'Be','Berílio',9.0122,'alkaline',2,2],[5,'B','Boro',10.81,'metalloid',13,2],[6,'C','Carbono',12.011,'nonmetal',14,2],[7,'N','Nitrogênio',14.007,'nonmetal',15,2],[8,'O','Oxigênio',15.999,'nonmetal',16,2],[9,'F','Flúor',18.998,'halogen',17,2],[10,'Ne','Neônio',20.180,'noble',18,2],
+[11,'Na','Sódio',22.990,'alkali',1,3],[12,'Mg','Magnésio',24.305,'alkaline',2,3],[13,'Al','Alumínio',26.982,'post',13,3],[14,'Si','Silício',28.085,'metalloid',14,3],[15,'P','Fósforo',30.974,'nonmetal',15,3],[16,'S','Enxofre',32.06,'nonmetal',16,3],[17,'Cl','Cloro',35.45,'halogen',17,3],[18,'Ar','Argônio',39.948,'noble',18,3],
+[19,'K','Potássio',39.098,'alkali',1,4],[20,'Ca','Cálcio',40.078,'alkaline',2,4],[21,'Sc','Escândio',44.956,'transition',3,4],[22,'Ti','Titânio',47.867,'transition',4,4],[23,'V','Vanádio',50.942,'transition',5,4],[24,'Cr','Crômio',51.996,'transition',6,4],[25,'Mn','Manganês',54.938,'transition',7,4],[26,'Fe','Ferro',55.845,'transition',8,4],[27,'Co','Cobalto',58.933,'transition',9,4],[28,'Ni','Níquel',58.693,'transition',10,4],[29,'Cu','Cobre',63.546,'transition',11,4],[30,'Zn','Zinco',65.38,'transition',12,4],[31,'Ga','Gálio',69.723,'post',13,4],[32,'Ge','Germânio',72.630,'metalloid',14,4],[33,'As','Arsênio',74.922,'metalloid',15,4],[34,'Se','Selênio',78.971,'nonmetal',16,4],[35,'Br','Bromo',79.904,'halogen',17,4],[36,'Kr','Criptônio',83.798,'noble',18,4],
+[37,'Rb','Rubídio',85.468,'alkali',1,5],[38,'Sr','Estrôncio',87.62,'alkaline',2,5],[39,'Y','Ítrio',88.906,'transition',3,5],[40,'Zr','Zircônio',91.224,'transition',4,5],[41,'Nb','Nióbio',92.906,'transition',5,5],[42,'Mo','Molibdênio',95.95,'transition',6,5],[43,'Tc','Tecnécio',98,'transition',7,5],[44,'Ru','Rutênio',101.07,'transition',8,5],[45,'Rh','Ródio',102.91,'transition',9,5],[46,'Pd','Paládio',106.42,'transition',10,5],[47,'Ag','Prata',107.87,'transition',11,5],[48,'Cd','Cádmio',112.41,'transition',12,5],[49,'In','Índio',114.82,'post',13,5],[50,'Sn','Estanho',118.71,'post',14,5],[51,'Sb','Antimônio',121.76,'metalloid',15,5],[52,'Te','Telúrio',127.60,'metalloid',16,5],[53,'I','Iodo',126.90,'halogen',17,5],[54,'Xe','Xenônio',131.29,'noble',18,5],
+[55,'Cs','Césio',132.91,'alkali',1,6],[56,'Ba','Bário',137.33,'alkaline',2,6],[57,'La','Lantânio',138.91,'lanthanide',3,9],[58,'Ce','Cério',140.12,'lanthanide',4,9],[59,'Pr','Praseodímio',140.91,'lanthanide',5,9],[60,'Nd','Neodímio',144.24,'lanthanide',6,9],[61,'Pm','Promécio',145,'lanthanide',7,9],[62,'Sm','Samário',150.36,'lanthanide',8,9],[63,'Eu','Európio',151.96,'lanthanide',9,9],[64,'Gd','Gadolínio',157.25,'lanthanide',10,9],[65,'Tb','Térbio',158.93,'lanthanide',11,9],[66,'Dy','Disprósio',162.50,'lanthanide',12,9],[67,'Ho','Hólmio',164.93,'lanthanide',13,9],[68,'Er','Érbio',167.26,'lanthanide',14,9],[69,'Tm','Túlio',168.93,'lanthanide',15,9],[70,'Yb','Itérbio',173.05,'lanthanide',16,9],[71,'Lu','Lutécio',174.97,'lanthanide',17,9],[72,'Hf','Háfnio',178.49,'transition',4,6],[73,'Ta','Tântalo',180.95,'transition',5,6],[74,'W','Tungstênio',183.84,'transition',6,6],[75,'Re','Rênio',186.21,'transition',7,6],[76,'Os','Ósmio',190.23,'transition',8,6],[77,'Ir','Irídio',192.22,'transition',9,6],[78,'Pt','Platina',195.08,'transition',10,6],[79,'Au','Ouro',196.97,'transition',11,6],[80,'Hg','Mercúrio',200.59,'transition',12,6],[81,'Tl','Tálio',204.38,'post',13,6],[82,'Pb','Chumbo',207.2,'post',14,6],[83,'Bi','Bismuto',208.98,'post',15,6],[84,'Po','Polônio',209,'post',16,6],[85,'At','Astato',210,'halogen',17,6],[86,'Rn','Radônio',222,'noble',18,6],
+[87,'Fr','Frâncio',223,'alkali',1,7],[88,'Ra','Rádio',226,'alkaline',2,7],[89,'Ac','Actínio',227,'actinide',3,10],[90,'Th','Tório',232.04,'actinide',4,10],[91,'Pa','Protactínio',231.04,'actinide',5,10],[92,'U','Urânio',238.03,'actinide',6,10],[93,'Np','Netúnio',237,'actinide',7,10],[94,'Pu','Plutônio',244,'actinide',8,10],[95,'Am','Amerício',243,'actinide',9,10],[96,'Cm','Cúrio',247,'actinide',10,10],[97,'Bk','Berquélio',247,'actinide',11,10],[98,'Cf','Califórnio',251,'actinide',12,10],[99,'Es','Einstênio',252,'actinide',13,10],[100,'Fm','Férmio',257,'actinide',14,10],[101,'Md','Mendelévio',258,'actinide',15,10],[102,'No','Nobélio',259,'actinide',16,10],[103,'Lr','Laurêncio',266,'actinide',17,10],
+[104,'Rf','Rutherfórdio',267,'transition',4,7],[105,'Db','Dúbnio',268,'transition',5,7],[106,'Sg','Seabórgio',269,'transition',6,7],[107,'Bh','Bóhrio',270,'transition',7,7],[108,'Hs','Hássio',277,'transition',8,7],[109,'Mt','Meitnério',278,'transition',9,7],[110,'Ds','Darmstádio',281,'transition',10,7],[111,'Rg','Roentgênio',282,'transition',11,7],[112,'Cn','Copernício',285,'transition',12,7],[113,'Nh','Nihônio',286,'post',13,7],[114,'Fl','Fleróvio',289,'post',14,7],[115,'Mc','Moscóvio',290,'post',15,7],[116,'Lv','Livermório',293,'post',16,7],[117,'Ts','Tenessino',294,'halogen',17,7],[118,'Og','Oganessônio',294,'noble',18,7]
+];
+const classes={nonmetal:'Não metal',noble:'Gás nobre',alkali:'Metal alcalino',alkaline:'Metal alcalino-terroso',metalloid:'Semimetal',halogen:'Halogênio',transition:'Metal de transição',post:'Metal pós-transição',lanthanide:'Lantanídeo',actinide:'Actinídeo'};
+const SYM={};elements.forEach(e=>SYM[e[1]]=e);
+/*ELS_END*/
+
+/* ============ FORMATAÇÃO E MASSA MOLAR ============ */
+/*PARSE_START*/
+const SUBD='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+function chemFmt(s){
+  return String(s)
+    .replace(/<->|<=>/g,'⇌').replace(/-->|->|=>/g,'→')
+    .replace(/\^(\d*)([+-])/g,(m,d,sg)=>[...d].map(x=>SUPD[x]).join('')+(sg==='+'?'⁺':'⁻'))
+    .replace(/([A-Za-z)\]])(\d+)/g,(m,a,d)=>a+[...d].map(x=>SUBD[x]).join(''));
+}
+function fmtNum(x){
+  if(!isFinite(x))return '—';if(x===0)return '0';
+  if(Math.abs(x)>=1e6||Math.abs(x)<1e-4){const [m,e]=x.toExponential(4).split('e'),ex=parseInt(e,10);return m.replace(/\.?0+$/,'').replace('.',',')+'×10'+(ex<0?'⁻':'')+String(Math.abs(ex)).split('').map(d=>SUPD[d]).join('')}
+  return Number(x.toPrecision(6)).toString().replace('.',',');
+}
+const inpNum=x=>Number(x.toPrecision(6)).toString().replace('.',',');
+const parseNum=v=>parseFloat(String(v).trim().replace(',','.'));
+function parsePart(p){
+  const stack=[new Map()];let i=0;
+  const num=()=>{const j=i;while(i<p.length&&/\d/.test(p[i]))i++;return i>j?parseInt(p.slice(j,i),10):1};
+  const add=(map,k,v)=>map.set(k,(map.get(k)||0)+v);
+  while(i<p.length){
+    const c=p[i];
+    if('([{'.includes(c)){stack.push(new Map());i++}
+    else if(')]}'.includes(c)){
+      if(stack.length<2)throw new Error('Parêntese fechado sem abertura.');
+      i++;const m=num(),top=stack.pop(),base=stack[stack.length-1];
+      for(const [k,v] of top)add(base,k,v*m);
+    }
+    else if(/[A-Z]/.test(c)){
+      let sym=c;i++;
+      if(i<p.length&&/[a-z]/.test(p[i])){sym+=p[i];i++}
+      if(!SYM[sym])throw new Error('Elemento desconhecido: '+sym+'. Confira maiúsculas e minúsculas (ex.: Co ≠ CO).');
+      add(stack[stack.length-1],sym,num());
+    }
+    else throw new Error('Caractere inválido: "'+c+'".');
+  }
+  if(stack.length>1)throw new Error('Parêntese aberto sem fechamento.');
+  return stack[0];
+}
+function parseFormula(input){
+  let s=String(input).trim().replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-8320)).replace(/\s+/g,'');
+  s=s.replace(/\^\d*[+-]$/,'').replace(/\((aq|s|l|g)\)$/,'');
+  if(!s)throw new Error('Digite uma fórmula, por exemplo H2O ou Ca(OH)2.');
+  const total=new Map();
+  for(const part of s.split(/[·•*.]/)){
+    if(!part)throw new Error('Há um separador de hidrato sem fórmula ao lado.');
+    const mm=part.match(/^(\d+)(.*)$/),mult=mm?parseInt(mm[1],10):1,body=mm?mm[2]:part;
+    if(!body)throw new Error('Fórmula incompleta.');
+    for(const [k,v] of parsePart(body))total.set(k,(total.get(k)||0)+v*mult);
+  }
+  return total;
+}
+function molarMass(map){let t=0;for(const [k,v] of map)t+=SYM[k][3]*v;return t}
+/*PARSE_END*/
+
+/* ============ ARMAZENAMENTO DE ANEXOS (IndexedDB) ============ */
+let idbOk=false;
+const idb={
+  db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('quimera-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  tx(mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction('files',mode),r=fn(t.objectStore('files'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
+  put(k,v){return this.tx('readwrite',s=>s.put(v,k))},
+  get(k){return this.tx('readonly',s=>s.get(k))},
+  del(k){return this.tx('readwrite',s=>s.delete(k))},
+  delPrefix(p){return this.tx('readwrite',s=>s.delete(IDBKeyRange.bound(p,p+'\uffff')))}
+};
+const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+
+/* ============ ESTADO ============ */
+let profiles=[],me=null,db=null,cur=null,curF=null,selectedElement=null,activeClass=null,curM=0,draft={emoji:EMOJIS[0],color:COLORS[0][1]},pinCtx=null,previewURL=null,warned=false;
+const emptyData=()=>({notes:[],formulas:[],settings:{sort:'recent',cat:'',view:'home',lastFormula:'',lastBackup:null}});
+function loadData(id){const s=readJSON(LS.data(id),null),d=emptyData();if(!s)return d;return{notes:Array.isArray(s.notes)?s.notes:[],formulas:Array.isArray(s.formulas)?s.formulas:[],settings:{...d.settings,...(s.settings||{})}}}
+function saveProfiles(){if(!writeJSON(LS.profiles,profiles))setState('error');else setState('saved')}
+function setState(s){const el=$('saveState');if(!el)return;el.className='save-state '+s;el.textContent=s==='saving'?'Salvando…':s==='error'?'⚠ Falha ao salvar':'Salvo automaticamente · '+fmtTime()}
+let saveTimer=null,dirty=false;
+function persist(now){dirty=true;setState('saving');renderAll();clearTimeout(saveTimer);if(now)flush();else saveTimer=setTimeout(flush,300)}
+function flush(){
+  clearTimeout(saveTimer);if(!dirty||!me)return;dirty=false;
+  if(writeJSON(LS.data(me.id),db))setState('saved');
+  else{setState('error');if(!warned){warned=true;alert('Não foi possível salvar: o armazenamento do navegador está cheio ou bloqueado. Exporte um backup e libere espaço.')}}
+}
+function flushAll(){if(!me)return;if($('noteDialog').open)collectNote();if($('formulaDialog').open)collectFormula();flush()}
+addEventListener('pagehide',flushAll);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
+addEventListener('storage',e=>{if(me&&e.key===LS.data(me.id)&&!$('noteDialog').open&&!$('formulaDialog').open){db=loadData(me.id);renderAll()}});
+
+/* ============ AVISOS ============ */
+let toastCur=null;
+function toast(msg,action){
+  if(toastCur)endToast(false);
+  const t=$('toast');t.textContent='';const sp=document.createElement('span');sp.textContent=msg;t.append(sp);
+  if(action){const b=document.createElement('button');b.className='secondary small';b.textContent=action.label;b.onclick=()=>endToast(true);t.append(b)}
+  t.classList.add('show');toastCur={action,timer:setTimeout(()=>endToast(false),action?7000:2800)};
+}
+function endToast(clicked){const c=toastCur;if(!c)return;toastCur=null;clearTimeout(c.timer);$('toast').classList.remove('show');if(c.action){if(clicked)c.action.fn();else if(c.action.onExpire)c.action.onExpire()}}
+
+/* ============ PERFIS ============ */
+const hasLegacy=()=>{try{return !!localStorage.getItem(LS.legacy)&&!localStorage.getItem(LS.migrated)}catch(e){return false}};
+async function hashPin(pin,salt){
+  const s=salt+':'+pin;
+  try{if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+  let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'x'+h;
+}
+const emojiPicker=cur=>EMOJIS.map(e=>`<button type="button" class="opt ${e===cur?'sel':''}" data-act="pickEmoji" data-v="${e}" aria-pressed="${e===cur}" aria-label="Avatar ${e}">${e}</button>`).join('');
+const colorPicker=cur=>COLORS.map(([n,c])=>`<button type="button" class="opt color ${c===cur?'sel':''}" style="--c:${c}" data-act="pickColor" data-v="${c}" aria-pressed="${c===cur}" aria-label="Cor ${n}" title="${n}"></button>`).join('');
+const safeColor=c=>COLORS.some(x=>x[1]===c)?c:COLORS[0][1];
+function renderGate(){
+  $('profilesGrid').innerHTML=profiles.map(p=>`<button class="pcard" data-act="pick" data-id="${esc(p.id)}" style="--pc:${safeColor(p.color)}"><span class="avatar">${esc(p.emoji)}</span><b>${esc(p.name)}</b><small>${esc(p.bio||'Perfil local')}${p.pinHash?' · 🔒':''}</small></button>`).join('')
+   +`<button class="pcard add" data-act="newProfile"><span class="avatar" style="--pc:var(--line)">＋</span><b>Novo perfil</b><small>Cada pessoa tem o seu caderno</small></button>`;
+  $('legacyNote').hidden=!hasLegacy();
+}
+function showGate(){
+  flushAll();me=null;db=null;$('app').hidden=true;$('gate').hidden=false;
+  document.documentElement.style.removeProperty('--mint');renderGate();
+  if(!profiles.length)openNewProfile();
+}
+function openNewProfile(){
+  draft={emoji:EMOJIS[profiles.length%EMOJIS.length],color:COLORS[profiles.length%COLORS.length][1]};
+  $('npName').value='';$('npBio').value='';$('npPin').value='';$('npErr').textContent='';
+  $('newEmojis').innerHTML=emojiPicker(draft.emoji);$('newColors').innerHTML=colorPicker(draft.color);
+  $('profileDialog').showModal();$('npName').focus();
+}
+$('profileForm').onsubmit=async e=>{
+  e.preventDefault();
+  const name=$('npName').value.trim();if(!name)return;
+  const pin=$('npPin').value.trim();
+  if(pin&&!/^\d{4,8}$/.test(pin)){$('npErr').textContent='O PIN deve ter de 4 a 8 números (ou deixe em branco).';return}
+  const p={id:uid(),name,emoji:draft.emoji,color:draft.color,bio:$('npBio').value.trim(),created:new Date().toISOString()};
+  if(pin){p.salt=uid();p.pinHash=await hashPin(pin,p.salt)}
+  profiles.push(p);saveProfiles();
+  let migrated=0;if(hasLegacy())migrated=await migrateLegacy(p.id);
+  $('profileDialog').close();enterProfile(p.id);
+  if(migrated)toast(migrated+' item(ns) da versão anterior foram importados para este perfil.');
+};
+function enterProfile(id){
+  flushAll();me=profiles.find(p=>p.id===id);if(!me)return;
+  db=loadData(id);lsSet(LS.last,id);applyTheme();
+  $('gate').hidden=true;$('app').hidden=false;
+  restoreControls();renderAll();showView(db.settings.view||'home',false);setState('saved');
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+const applyTheme=()=>document.documentElement.style.setProperty('--mint',safeColor(me.color));
+function openPin(mode,p){
+  pinCtx={mode,p};
+  $('pinTitle').textContent=mode==='verify'?'Olá, '+p.name:mode==='set'?(p.pinHash?'Alterar PIN':'Definir PIN'):'Remover PIN';
+  $('pinHelp').textContent=mode==='verify'?'Digite seu PIN para abrir este caderno.':mode==='set'?'Escolha de 4 a 8 números.':'Digite o PIN atual para removê-lo.';
+  $('pin1Label').textContent=mode==='set'?'NOVO PIN':'PIN';
+  $('pin2Wrap').hidden=mode!=='set';$('pin1').value='';$('pin2').value='';$('pinErr').textContent='';
+  $('pinDialog').showModal();$('pin1').focus();
+}
+$('pinForm').onsubmit=async e=>{
+  e.preventDefault();const {mode,p}=pinCtx,v=$('pin1').value.trim();
+  if(!/^\d{4,8}$/.test(v)){$('pinErr').textContent='Use de 4 a 8 números.';return}
+  if(mode==='set'){
+    if(v!==$('pin2').value.trim()){$('pinErr').textContent='Os PINs não coincidem.';return}
+    p.salt=uid();p.pinHash=await hashPin(v,p.salt);saveProfiles();$('pinDialog').close();toast('PIN definido.');refreshProfileView();return;
+  }
+  if(await hashPin(v,p.salt)!==p.pinHash){$('pinErr').textContent='PIN incorreto.';$('pin1').select();return}
+  $('pinDialog').close();
+  if(mode==='verify')enterProfile(p.id);
+  else{delete p.pinHash;delete p.salt;saveProfiles();toast('PIN removido.');refreshProfileView()}
+};
+
+/* ============ NAVEGAÇÃO ============ */
+function showView(v,scroll=true){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
+  document.querySelectorAll('.nav').forEach(x=>{const on=x.dataset.view===v;x.classList.toggle('active',on);on?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});
+  if(db&&db.settings.view!==v){db.settings.view=v;dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(flush,300)}
+  if(v==='profile')refreshProfileView();
+  if(scroll)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function restoreControls(){
+  $('searchNotes').value='';$('categoryFilter').value=db.settings.cat||'';$('sortNotes').value=db.settings.sort||'recent';
+  $('searchFormulas').value='';$('kindFilter').value='';$('elSearch').value='';activeClass=null;applyElementFilter();
+  $('mmInput').value=db.settings.lastFormula||'';mmCompute(false);fillProfileView();
+}
+
+/* ============ RENDER ============ */
+function renderAll(){
+  if(!db)return;
+  renderNotes();renderFormulas();renderFavorites();
+  $('statNotes').textContent=db.notes.length;$('statFormulas').textContent=db.formulas.length;
+  $('statFav').textContent=db.notes.filter(n=>n.fav).length+db.formulas.filter(f=>f.fav).length;
+  $('profileLabel').textContent=me.name;$('hAvatar').textContent=me.emoji;$('helloName').textContent=me.name;
+  const h=new Date().getHours();$('greeting').textContent=h<5?'Boa madrugada':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+}
+function cardHTML(n){
+  const id=esc(n.id);
+  return `<article class="card"><span class="tag">${esc(n.category)}</span><h3>${esc(n.title||'Sem título')}</h3><p>${esc(n.body)}</p>${n.file?`<div class="file-list"><span class="file-chip">📎 ${esc(n.file.name)}</span><button class="secondary small" data-act="openAttach" data-key="${esc(n.file.key)}">Abrir anexo</button></div>`:''}<div class="card-foot"><span class="muted">${fmtDate(n.updated)}</span><div class="actions"><button class="star ${n.fav?'on':''}" data-act="fav" data-id="${id}" aria-label="${n.fav?'Remover dos favoritos':'Favoritar'}" aria-pressed="${!!n.fav}">${n.fav?'★':'☆'}</button><button class="secondary small" data-act="edit" data-id="${id}">Editar</button><button class="danger small" data-act="del" data-id="${id}">Excluir</button></div></div></article>`;
+}
+function filteredNotes(){
+  const q=norm($('searchNotes').value),cat=$('categoryFilter').value;
+  const l=db.notes.filter(n=>(!cat||n.category===cat)&&(!q||norm([n.title,n.body,n.category,n.file?n.file.name:''].join(' ')).includes(q)));
+  return l.sort($('sortNotes').value==='alpha'?(a,b)=>(a.title||'').localeCompare(b.title||'','pt-BR'):(a,b)=>String(b.updated).localeCompare(String(a.updated)));
+}
+function renderNotes(){
+  const l=filteredNotes();$('notesGrid').innerHTML=l.map(cardHTML).join('');
+  const e=$('notesEmpty');e.hidden=l.length>0;
+  e.innerHTML=db.notes.length?'<b>Nenhuma anotação encontrada.</b>Tente outra pesquisa ou categoria.':'<b>Seu caderno está vazio.</b>Comece registrando um conceito, uma fórmula ou um experimento.<br><button class="primary" data-act="newNote">＋ Criar primeira anotação</button>';
+}
+function formulaRowHTML(f){
+  const id=esc(f.id),expr=f.kind==='reaction'?chemFmt(f.expression):f.expression;
+  return `<div class="formula-row"><div><div class="fr-top"><span class="tag">${f.kind==='reaction'?'Reação':'Fórmula'}</span><b>${esc(f.name)}</b></div><div class="formula-expr">${esc(expr)}</div>${f.description?`<div class="muted">${esc(f.description)}</div>`:''}</div><div class="actions"><button class="star ${f.fav?'on':''}" data-act="favF" data-id="${id}" aria-label="${f.fav?'Remover dos favoritos':'Favoritar'}" aria-pressed="${!!f.fav}">${f.fav?'★':'☆'}</button><button class="secondary small" data-act="editF" data-id="${id}">Editar</button><button class="danger small" data-act="delF" data-id="${id}">Excluir</button></div></div>`;
+}
+const EXAMPLES=[
+  {kind:'formula',name:'Quantidade de matéria',expression:'n = m / M',description:'n em mol, m em gramas, M em g/mol.'},
+  {kind:'formula',name:'Concentração molar',expression:'C = n / V',description:'C em mol/L, n em mol, V em litros.'},
+  {kind:'formula',name:'Equação dos gases ideais',expression:'P · V = n · R · T',description:'T em kelvin. R = 0,082 atm·L/(mol·K).'},
+  {kind:'reaction',name:'Formação da água',expression:'2 H2 + O2 -> 2 H2O',description:'Hidrogênio reage com oxigênio formando água.'}
+];
+function renderFormulas(){
+  const q=norm($('searchFormulas').value),k=$('kindFilter').value;
+  const l=db.formulas.filter(f=>(!k||f.kind===k)&&(!q||norm([f.name,f.expression,f.description].join(' ')).includes(q)));
+  $('formulaList').innerHTML=l.map(formulaRowHTML).join('');
+  $('formulaEmpty').hidden=l.length>0;
+  $('formulaEmpty').innerHTML=db.formulas.length?'<b>Nada encontrado.</b>Tente outra pesquisa.':'<b>Nenhuma fórmula salva ainda.</b>Use “Adicionar” ou salve um dos exemplos abaixo.';
+  $('examples').innerHTML=EXAMPLES.map((x,i)=>{const has=db.formulas.some(f=>f.expression===x.expression);return `<div class="formula-box"><h3>${x.kind==='reaction'?'⇌ Reação':'⚗ Fórmula'} · ${esc(x.name)}</h3><div class="formula-display">${esc(x.kind==='reaction'?chemFmt(x.expression):x.expression)}</div><p class="hint">${esc(x.description)}</p><button class="secondary small" data-act="addExample" data-id="${i}" ${has?'disabled':''}>${has?'✓ Na sua biblioteca':'＋ Salvar na minha biblioteca'}</button></div>`}).join('');
+}
+function renderFavorites(){
+  const n=db.notes.filter(x=>x.fav),f=db.formulas.filter(x=>x.fav);
+  $('favoritesGrid').innerHTML=n.map(cardHTML).join('');$('favFormulas').innerHTML=f.map(formulaRowHTML).join('');
+  $('favoritesEmpty').hidden=n.length+f.length>0;
+}
+
+/* ============ ANOTAÇÕES (com salvamento automático) ============ */
+let noteTimer=null;
+function ensureNote(){if(!cur){cur={id:uid(),title:'',category:CATS[0],body:'',file:null,fav:false,updated:new Date().toISOString()};db.notes.unshift(cur)}}
+function collectNote(force){
+  const t=$('noteTitle').value.trim(),b=$('noteBody').value;
+  if(!cur){if(!force&&!t&&!b.trim())return;ensureNote()}
+  cur.title=t;cur.category=$('noteCategory').value;cur.body=b;cur.updated=new Date().toISOString();
+  persist();$('noteStatus').textContent='✓ Salvo automaticamente';$('btnDelNote').hidden=false;
+}
+function openNote(id){
+  cur=id?db.notes.find(n=>n.id===id)||null:null;
+  $('noteModalTitle').textContent=cur?'Editar anotação':'Nova anotação';
+  $('noteTitle').value=cur?cur.title:'';$('noteCategory').value=cur?cur.category:(db.settings.cat||CATS[0]);$('noteBody').value=cur?cur.body:'';
+  $('noteFile').value='';$('noteStatus').textContent=cur?'':'Salva sozinha ao digitar';$('btnDelNote').hidden=!cur;
+  renderAttach();$('noteDialog').showModal();$('noteTitle').focus();
+}
+$('noteDialog').addEventListener('input',e=>{if(e.target.id==='noteFile')return;$('noteStatus').textContent='Salvando…';clearTimeout(noteTimer);noteTimer=setTimeout(collectNote,400)});
+$('noteDialog').addEventListener('close',()=>{
+  clearTimeout(noteTimer);collectNote();
+  if(cur&&!cur.title&&!cur.body.trim()&&!cur.file)db.notes=db.notes.filter(n=>n!==cur);
+  cur=null;flush();renderAll();
+  if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}
+});
+async function renderAttach(){
+  const box=$('attachBox');
+  if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}
+  const f=cur&&cur.file;
+  if(!f){box.innerHTML=idbOk?'<span class="hint">Nenhum anexo.</span>':'<span class="hint">Anexos não estão disponíveis neste navegador.</span>';return}
+  box.innerHTML=`<div class="file-list"><span class="file-chip">📎 ${esc(f.name)} · ${fmtSize(f.size||0)}</span><button type="button" class="secondary small" data-act="openAttach" data-key="${esc(f.key)}">Abrir</button><button type="button" class="danger small" data-act="removeAttach">Remover</button></div><img id="attachImg" class="file-preview" alt="Pré-visualização do anexo" hidden>`;
+  if(idbOk&&f.type&&f.type.startsWith('image/')){
+    const r=await idb.get(f.key).catch(()=>null);
+    if(r&&cur&&cur.file&&cur.file.key===f.key){previewURL=URL.createObjectURL(r.blob);const im=$('attachImg');im.src=previewURL;im.hidden=false}
+  }
+}
+$('noteFile').onchange=async()=>{
+  const f=$('noteFile').files[0];if(!f)return;
+  if(!idbOk){toast('Anexos não são suportados neste navegador.');$('noteFile').value='';return}
+  if(f.size>10*1048576){toast('Arquivo acima de 10 MB. Escolha um menor.');$('noteFile').value='';return}
+  collectNote(true);
+  const old=cur.file;const key=me.id+':'+uid();
+  try{
+    await idb.put(key,{name:f.name,type:f.type,size:f.size,blob:f});
+    if(old)idb.del(old.key).catch(()=>{});
+    cur.file={key,name:f.name,type:f.type,size:f.size};cur.updated=new Date().toISOString();persist();
+    $('noteStatus').textContent='✓ Anexo salvo';
+  }catch(e){toast('Não foi possível salvar o anexo (espaço insuficiente?).')}
+  $('noteFile').value='';renderAttach();
+};
+async function openAttach(key){
+  if(!idbOk)return;
+  const w=window.open('','_blank');
+  const r=await idb.get(key).catch(()=>null);
+  if(!r){if(w)w.close();toast('Anexo não encontrado.');return}
+  const url=URL.createObjectURL(r.blob);
+  if(w)w.location.href=url;else{const a=document.createElement('a');a.href=url;a.target='_blank';a.click()}
+  setTimeout(()=>URL.revokeObjectURL(url),120000);
+}
+function deleteNote(id){
+  const i=db.notes.findIndex(x=>x.id===id);if(i<0)return;const n=db.notes[i];
+  db.notes.splice(i,1);persist(true);
+  toast('“'+(n.title||'Sem título').slice(0,40)+'” excluída',{label:'Desfazer',fn:()=>{db.notes.splice(Math.min(i,db.notes.length),0,n);persist(true)},onExpire:()=>{if(n.file&&idbOk)idb.del(n.file.key).catch(()=>{})}});
+}
+
+/* ============ FÓRMULAS (com salvamento automático) ============ */
+let formulaTimer=null;
+function previewFormula(){const e=$('formulaExpression').value.trim();$('formulaPreview').textContent=e?($('formulaKind').value==='reaction'?chemFmt(e):e):'—'}
+function collectFormula(force){
+  const n=$('formulaName').value.trim(),x=$('formulaExpression').value.trim(),d=$('formulaDescription').value.trim();
+  if(!curF){if(!force&&!n&&!x&&!d)return;curF={id:uid(),kind:'formula',name:'',expression:'',description:'',fav:false,updated:''};db.formulas.unshift(curF)}
+  curF.kind=$('formulaKind').value;curF.name=n;curF.expression=x;curF.description=d;curF.updated=new Date().toISOString();
+  persist();$('formulaStatus').textContent='✓ Salvo automaticamente';$('btnDelFormula').hidden=false;
+}
+function openFormula(id){
+  curF=id?db.formulas.find(f=>f.id===id)||null:null;
+  $('formulaModalTitle').textContent=curF?'Editar fórmula':'Adicionar fórmula ou reação';
+  $('formulaKind').value=curF?curF.kind:'formula';$('formulaName').value=curF?curF.name:'';$('formulaExpression').value=curF?curF.expression:'';$('formulaDescription').value=curF?curF.description:'';
+  $('formulaStatus').textContent=curF?'':'Salva sozinha ao digitar';$('btnDelFormula').hidden=!curF;previewFormula();
+  $('formulaDialog').showModal();$('formulaName').focus();
+}
+$('formulaDialog').addEventListener('input',()=>{previewFormula();$('formulaStatus').textContent='Salvando…';clearTimeout(formulaTimer);formulaTimer=setTimeout(collectFormula,400)});
+$('formulaDialog').addEventListener('close',()=>{
+  clearTimeout(formulaTimer);collectFormula();
+  if(curF&&!curF.name&&!curF.expression&&!curF.description)db.formulas=db.formulas.filter(f=>f!==curF);
+  curF=null;flush();renderAll();
+});
+function deleteFormula(id){
+  const i=db.formulas.findIndex(x=>x.id===id);if(i<0)return;const f=db.formulas[i];
+  db.formulas.splice(i,1);persist(true);
+  toast('“'+(f.name||f.expression||'Fórmula').slice(0,40)+'” excluída',{label:'Desfazer',fn:()=>{db.formulas.splice(Math.min(i,db.formulas.length),0,f);persist(true)}});
+}
+
+/* ============ TABELA PERIÓDICA ============ */
+function buildPeriodic(){
+  const g=$('periodic');g.innerHTML='';
+  elements.forEach((el,i)=>{
+    const [z,s,n,,cl,gr,pe]=el,b=document.createElement('button');
+    b.type='button';b.className='element '+cl;b.style.gridColumn=gr;b.style.gridRow=pe;b.dataset.i=i;b.dataset.act='selEl';
+    b.setAttribute('aria-label',n+', número atômico '+z);b.innerHTML=`<span class="num">${z}</span><b>${s}</b><small>${n}</small>`;g.append(b);
+  });
+  const ph=(c,r,t)=>{const d=document.createElement('div');d.className='ph';d.style.gridColumn=c;d.style.gridRow=r;d.textContent=t;g.append(d)};
+  ph(3,6,'57–71');ph(3,7,'89–103');
+  const lab=(r,t)=>{const d=document.createElement('div');d.className='row-label';d.style.gridColumn='1 / 3';d.style.gridRow=r;d.textContent=t;g.append(d)};
+  lab(9,'Lantanídeos');lab(10,'Actinídeos');
+  $('legend').innerHTML=Object.entries(classes).map(([k,v])=>`<button type="button" data-act="legend" data-v="${k}" aria-pressed="false"><i class="dot ${k}"></i> ${v}</button>`).join('');
+}
+function applyElementFilter(){
+  const q=norm($('elSearch').value.trim());
+  document.querySelectorAll('#periodic .element').forEach(b=>{
+    const el=elements[b.dataset.i];
+    const okQ=!q||(/^\d+$/.test(q)?String(el[0])===q:(norm(el[2]).includes(q)||norm(el[1])===q||norm(el[1]).startsWith(q)));
+    const okC=!activeClass||el[4]===activeClass;
+    b.classList.toggle('dim',!(okQ&&okC));
+  });
+  document.querySelectorAll('#legend button').forEach(b=>{const on=b.dataset.v===activeClass;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+}
+$('elSearch').addEventListener('input',applyElementFilter);
+$('elSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=document.querySelector('#periodic .element:not(.dim)');if(f)selectElement(elements[f.dataset.i])}});
+function selectElement(el){
+  selectedElement=el;const [z,s,n,m,c,g,p]=el,f=c==='lanthanide'||c==='actinide';
+  const period=f?(c==='lanthanide'?6:7):p,block=f?'f':(g<=2||s==='He'?'s':(g>=13?'p':'d'));
+  $('dSymbol').textContent=s;$('dName').textContent=n;$('dClass').textContent=classes[c]+' · Elemento '+z;
+  $('dNumber').textContent=z;$('dMass').textContent=String(m).replace('.',',');$('dGroup').textContent=f?'—':g;$('dPeriod').textContent=period;$('dBlock').textContent=block;$('dClass2').textContent=classes[c];
+  $('dMassNote').textContent=(z===43||z===61||z>=84)&&![90,91,92].includes(z)?'Este elemento não tem isótopo estável: o valor mostrado é o número de massa do isótopo mais estável.':'';
+  $('elementDetail').classList.add('show');
+  document.querySelectorAll('#periodic .element').forEach(b=>b.classList.toggle('sel',elements[b.dataset.i]===el));
+}
+function saveElement(){
+  if(!selectedElement)return;const [z,s,n,m,c,g]=selectedElement,title=n+' ('+s+')';
+  const ex=db.notes.find(x=>x.title===title);
+  if(ex){showView('home');openNote(ex.id);return}
+  db.notes.unshift({id:uid(),title,category:'Química inorgânica',body:`Número atômico: ${z}\nMassa atômica aproximada: ${m} u\nClassificação: ${classes[c]}\nGrupo: ${c==='lanthanide'||c==='actinide'?'—':g}\n\nMinhas observações:\n`,file:null,fav:false,updated:new Date().toISOString()});
+  persist(true);toast(n+' salvo no seu caderno.');
+}
+
+/* ============ CALCULADORA ============ */
+function mmCompute(save=true){
+  const raw=$('mmInput').value,out=$('mmResult');curM=0;$('convPanel').hidden=true;
+  if(save&&db){db.settings.lastFormula=raw;dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(flush,400)}
+  if(!raw.trim()){out.innerHTML='<p class="hint">Digite uma fórmula para calcular a massa molar.</p>';return}
+  try{
+    const map=parseFormula(raw),M=molarMass(map);curM=M;
+    const rows=[...map].map(([k,v])=>{const e=SYM[k],part=e[3]*v;return `<tr><td>${esc(e[2])} (${k})</td><td>${v}</td><td>${fmtNum(part)}</td><td>${(part/M*100).toFixed(2).replace('.',',')}%</td></tr>`}).join('');
+    out.innerHTML=`<div class="muted">${esc(chemFmt(raw.replace(/\s+/g,'')))}</div><div class="mm-big">${fmtNum(M)} g/mol</div><table class="mm"><thead><tr><th>Elemento</th><th>Átomos</th><th>Massa (g/mol)</th><th>% em massa</th></tr></thead><tbody>${rows}</tbody></table><div class="toolbar" style="margin-top:12px"><button class="secondary small" data-act="mmSaveNote">＋ Salvar nas minhas anotações</button></div><p class="hint">Calculado com as massas atômicas da tabela deste site (valores arredondados).</p>`;
+    $('convPanel').hidden=false;
+  }catch(e){out.innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+$('mmInput').addEventListener('input',()=>mmCompute(true));
+function conv(from){
+  if(!curM)return;
+  const fields={m:$('cvMass'),n:$('cvMol'),p:$('cvPart')},NA=6.02214076e23,val=parseNum(fields[from].value);
+  if(!isFinite(val)){for(const k in fields)if(k!==from)fields[k].value='';return}
+  const mol=from==='m'?val/curM:from==='n'?val:val/NA;
+  if(from!=='m')fields.m.value=inpNum(mol*curM);if(from!=='n')fields.n.value=inpNum(mol);if(from!=='p')fields.p.value=inpNum(mol*NA);
+}
+$('cvMass').oninput=()=>conv('m');$('cvMol').oninput=()=>conv('n');$('cvPart').oninput=()=>conv('p');
+function mmSaveNote(){
+  const raw=$('mmInput').value.trim();if(!raw||!curM)return;
+  const map=parseFormula(raw),lines=[...map].map(([k,v])=>`${SYM[k][2]} (${k}): ${v} × ${SYM[k][3]} = ${fmtNum(SYM[k][3]*v)} g/mol`).join('\n');
+  db.notes.unshift({id:uid(),title:'Massa molar de '+chemFmt(raw.replace(/\s+/g,'')),category:'Química geral',body:`Massa molar: ${fmtNum(curM)} g/mol\n\n${lines}\n`,file:null,fav:false,updated:new Date().toISOString()});
+  persist(true);toast('Cálculo salvo nas anotações.');
+}
+
+/* ============ PERFIL: TELA, BACKUP, EXCLUSÃO ============ */
+function fillProfileView(){$('pName').value=me.name;$('pBio').value=me.bio||''}
+function refreshProfileView(){
+  if(!me)return;
+  $('pAvatar').textContent=me.emoji;$('pTitle').textContent=me.name;
+  $('pMeta').textContent=db.notes.length+' anotações · '+db.formulas.length+' fórmulas · desde '+fmtDate(me.created||new Date().toISOString());
+  $('pEmojis').innerHTML=emojiPicker(me.emoji);$('pColors').innerHTML=colorPicker(safeColor(me.color));
+  $('pinStatus').textContent=me.pinHash?'Este perfil está protegido por PIN.':'Este perfil não tem PIN. Qualquer pessoa neste aparelho pode abri-lo.';
+  $('pinButtons').innerHTML=me.pinHash?'<button class="secondary small" data-act="setPin">Alterar PIN</button><button class="danger small" data-act="removePin">Remover PIN</button>':'<button class="secondary small" data-act="setPin">Definir PIN</button>';
+  const lb=db.settings.lastBackup;
+  $('backupInfo').textContent=lb?'Último backup exportado em '+new Date(lb).toLocaleString('pt-BR')+'.':(db.notes.length+db.formulas.length?'Você ainda não exportou nenhum backup deste perfil.':'');
+}
+$('pName').addEventListener('input',()=>{const v=$('pName').value.trim();if(v){me.name=v;saveProfiles();$('profileLabel').textContent=v;$('helloName').textContent=v;$('pTitle').textContent=v}});
+$('pName').addEventListener('blur',()=>{if(!$('pName').value.trim())$('pName').value=me.name});
+$('pBio').addEventListener('input',()=>{me.bio=$('pBio').value.trim();saveProfiles()});
+async function exportData(){
+  flushAll();
+  const notes=[];
+  for(const n of db.notes){
+    const o={...n};
+    if(n.file){const r=idbOk?await idb.get(n.file.key).catch(()=>null):null;o.file=r?{name:r.name,type:r.type,size:r.size,data:await blobToDataURL(r.blob)}:null}
+    notes.push(o);
+  }
+  const payload={app:'quimera',version:3,exportedAt:new Date().toISOString(),profile:{name:me.name,emoji:me.emoji,color:me.color,bio:me.bio||''},notes,formulas:db.formulas,settings:db.settings};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  const slug=norm(me.name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'perfil';
+  a.href=url;a.download=`quimera-${slug}-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  db.settings.lastBackup=new Date().toISOString();persist(true);refreshProfileView();toast('Backup exportado.');
+}
+async function normalizeIncoming(d,pid){
+  const notes=[],validDate=x=>isNaN(new Date(x))?new Date().toISOString():new Date(x).toISOString();
+  for(const n of (Array.isArray(d.notes)?d.notes:[])){
+    if(!n||typeof n!=='object')continue;
+    let file=null;
+    if(n.file&&n.file.data&&idbOk){
+      try{const blob=await (await fetch(n.file.data)).blob(),key=pid+':'+uid();await idb.put(key,{name:n.file.name||'anexo',type:n.file.type||blob.type,size:blob.size,blob});file={key,name:n.file.name||'anexo',type:n.file.type||blob.type,size:blob.size}}catch(e){}
+    }
+    notes.push({id:String(n.id||uid()),title:String(n.title||'').slice(0,110),category:CATS.includes(n.category)?n.category:'Outros',body:String(n.body||''),fav:!!n.fav,updated:validDate(n.updated),file});
+  }
+  const formulas=(Array.isArray(d.formulas)?d.formulas:[]).filter(f=>f&&typeof f==='object').map(f=>({id:String(f.id||uid()),kind:f.kind==='reaction'||(!f.kind&&/→|->/.test(String(f.expression||'')))?'reaction':'formula',name:String(f.name||''),expression:String(f.expression||''),description:String(f.description||''),fav:!!f.fav,updated:validDate(f.updated)}));
+  return {notes,formulas};
+}
+async function migrateLegacy(pid){
+  try{
+    const old=readJSON(LS.legacy,null);if(!old)return 0;
+    const d=await normalizeIncoming(old,pid),data=emptyData();data.notes=d.notes;data.formulas=d.formulas;
+    if(!writeJSON(LS.data(pid),data))return 0;
+    lsSet(LS.migrated,'1');return d.notes.length+d.formulas.length;
+  }catch(e){return 0}
+}
+$('importFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text());if(!d||(!Array.isArray(d.notes)&&!Array.isArray(d.formulas)))throw Error()}catch(err){toast('Arquivo inválido ou incompatível.');return}
+  const replace=$('replaceOnImport').checked;
+  if(replace&&!confirm('Substituir TODOS os dados deste perfil pelo conteúdo do backup?'))return;
+  if(replace){for(const n of db.notes)if(n.file&&idbOk)await idb.del(n.file.key).catch(()=>{});db.notes=[];db.formulas=[]}
+  const inc=await normalizeIncoming(d,me.id);
+  for(const n of inc.notes){
+    const i=db.notes.findIndex(x=>x.id===n.id);
+    if(i<0)db.notes.push(n);
+    else if(n.updated>db.notes[i].updated){if(db.notes[i].file&&idbOk)idb.del(db.notes[i].file.key).catch(()=>{});db.notes[i]=n}
+    else if(n.file&&idbOk)idb.del(n.file.key).catch(()=>{});
+  }
+  for(const f2 of inc.formulas){const i=db.formulas.findIndex(x=>x.id===f2.id);if(i<0)db.formulas.push(f2);else if(f2.updated>db.formulas[i].updated)db.formulas[i]=f2}
+  persist(true);refreshProfileView();toast('Backup importado: '+inc.notes.length+' anotações e '+inc.formulas.length+' fórmulas.');
+};
+async function deleteProfile(){
+  if(!confirm('Excluir o perfil "'+me.name+'" e todos os dados dele neste dispositivo? Isso não pode ser desfeito.'))return;
+  const t=prompt('Para confirmar, digite o nome do perfil:');
+  if(t===null)return;if(t.trim()!==me.name){toast('O nome não confere. Nada foi excluído.');return}
+  const id=me.id;dirty=false;clearTimeout(saveTimer);
+  try{localStorage.removeItem(LS.data(id))}catch(e){}
+  if(idbOk)await idb.delPrefix(id+':').catch(()=>{});
+  profiles=profiles.filter(p=>p.id!==id);saveProfiles();
+  if(localStorage.getItem(LS.last)===id)try{localStorage.removeItem(LS.last)}catch(e){}
+  me=null;db=null;showGate();toast('Perfil excluído.');
+}
+
+/* ============ AÇÕES (delegação de eventos) ============ */
+const A={
+  pick(id){const p=profiles.find(x=>x.id===id);if(!p)return;p.pinHash?openPin('verify',p):enterProfile(p.id)},
+  newProfile:openNewProfile,
+  switchProfile:showGate,
+  newNote:()=>openNote(),edit:id=>openNote(id),del:deleteNote,
+  fav(id){const n=db.notes.find(x=>x.id===id);if(n){n.fav=!n.fav;persist(true)}},
+  newFormula:()=>openFormula(),editF:id=>openFormula(id),delF:deleteFormula,
+  favF(id){const f=db.formulas.find(x=>x.id===id);if(f){f.fav=!f.fav;persist(true)}},
+  addExample(i){const x=EXAMPLES[+i];if(!x)return;db.formulas.unshift({id:uid(),...x,fav:false,updated:new Date().toISOString()});persist(true);toast('Salvo na sua biblioteca.')},
+  openAttach:(_,b)=>openAttach(b.dataset.key),
+  async removeAttach(){if(!cur||!cur.file)return;const k=cur.file.key;cur.file=null;cur.updated=new Date().toISOString();persist();if(idbOk)await idb.del(k).catch(()=>{});renderAttach();$('noteStatus').textContent='✓ Anexo removido'},
+  deleteNoteFromDialog(){if(!cur)return;const id=cur.id;cur=null;$('noteTitle').value='';$('noteBody').value='';$('noteDialog').close();deleteNote(id)},
+  deleteFormulaFromDialog(){if(!curF)return;const id=curF.id;curF=null;$('formulaName').value='';$('formulaExpression').value='';$('formulaDescription').value='';$('formulaDialog').close();deleteFormula(id)},
+  closeDlg:(id,b)=>$(b.dataset.id).close(),
+  pickEmoji(_,b){const v=b.dataset.v;if(b.closest('#profileDialog')){draft.emoji=v;$('newEmojis').innerHTML=emojiPicker(v)}else{me.emoji=v;saveProfiles();refreshProfileView();renderAll()}},
+  pickColor(_,b){const v=b.dataset.v;if(b.closest('#profileDialog')){draft.color=v;$('newColors').innerHTML=colorPicker(v)}else{me.color=v;saveProfiles();applyTheme();refreshProfileView()}},
+  legend(_,b){activeClass=activeClass===b.dataset.v?null:b.dataset.v;applyElementFilter()},
+  selEl(_,b){selectElement(elements[b.dataset.i])},
+  saveElement,mmSaveNote,
+  setPin:()=>openPin('set',me),removePin:()=>openPin('remove',me),
+  exportData,importClick:()=>$('importFile').click(),deleteProfile
+};
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-view]');if(v){showView(v.dataset.view);return}
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const f=A[b.dataset.act];if(f)f(b.dataset.id,b,e);
+});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&(d.id==='noteDialog'||d.id==='formulaDialog'))d.close()}));
+$('searchNotes').addEventListener('input',renderNotes);
+$('categoryFilter').addEventListener('change',()=>{db.settings.cat=$('categoryFilter').value;persist()});
+$('sortNotes').addEventListener('change',()=>{db.settings.sort=$('sortNotes').value;persist()});
+$('searchFormulas').addEventListener('input',renderFormulas);$('kindFilter').addEventListener('change',renderFormulas);
+$('mmExamples').innerHTML=['H2O','CO2','NaCl','Ca(OH)2','C6H12O6','Al2(SO4)3','CuSO4·5H2O'].map(x=>`<button type="button" class="secondary small" data-act="mmExample" data-id="${esc(x)}">${esc(chemFmt(x))}</button>`).join('');
+A.mmExample=id=>{$('mmInput').value=id;mmCompute(true)};
+
+/* ============ INÍCIO ============ */
+(async function boot(){
+  profiles=readJSON(LS.profiles,[]).filter(p=>p&&p.id&&p.name);
+  try{await idb.open();idbOk=true}catch(e){idbOk=false}
+  $('categoryFilter').innerHTML='<option value="">Todas as categorias</option>'+CATS.map(c=>`<option>${c}</option>`).join('');
+  $('noteCategory').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+  buildPeriodic();
+  const last=localStorage.getItem(LS.last),p=profiles.find(x=>x.id===last);
+  if(p&&!p.pinHash)enterProfile(p.id);else showGate();
+})();
+</script>
+</body>
+</html>
